@@ -96,8 +96,8 @@ class VungleProvider {
     return _interstitialManagers[type]?.showAd(onClick) ?? Advertresponse.defaults(provider: 'Vungle');
   }
 
-  Advertresponse showRewardedAd(Function? onRewarded, Function? onClick, {String type = 'rewarded', Function? onAdDismissed}) {
-    return _rewardedManagers[type]?.showAd(onRewarded, onClick, onAdDismissed: onAdDismissed) ?? Advertresponse.defaults(provider: 'Vungle');
+  Advertresponse showRewardedAd(Function? onRewarded, Function? onClick, {String type = 'rewarded', Function? onAdDismissed, Map<String, String>? customData}) {
+    return _rewardedManagers[type]?.showAd(onRewarded, onClick, onAdDismissed: onAdDismissed, customData: customData) ?? Advertresponse.defaults(provider: 'Vungle');
   }
 
   Widget showNativeAd(BuildContext context, {String type = 'native'}) {

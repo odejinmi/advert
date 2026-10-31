@@ -420,6 +420,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
               () { if (onAdClicked != null) onAdClicked(); },
               type: type,
               onAdDismissed: internalOnDismissed,
+              customData: customData,
             );
           }
         case AdProviderType.chartboost:

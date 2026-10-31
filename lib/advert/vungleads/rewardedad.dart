@@ -17,16 +17,18 @@ class VungleRewardedAdManager {
 
   bool get hasAds => _loadedAd != null && _loadedAd!.isLoaded;
 
-  Future<void> loadNextAd() async {
+  Future<void> loadNextAd({Map<String, String>? customData}) async {
     if (_isLoading || placementIds.isEmpty || hasAds) return;
     _isLoading = true;
 
     final placementId = placementIds.first;
-    debugPrint('Loading Vungle Rewarded ad ($_adType) for placement: $placementId');
+    final userId = customData?['user_id'] ?? customData?['username'] ?? customData?['userId'];
+    debugPrint('Loading Vungle Rewarded ad ($_adType) for placement: $placementId, userId: $userId');
 
     try {
       final ad = await RewardedAd.load(
         placementId: placementId,
+        userId: userId,
       );
       _loadedAd = ad;
       _isLoading = false;
@@ -44,9 +46,9 @@ class VungleRewardedAdManager {
     }
   }
 
-  Advertresponse showAd(Function? onRewarded, Function? onClicked, {Function? onAdDismissed}) {
+  Advertresponse showAd(Function? onRewarded, Function? onClicked, {Function? onAdDismissed, Map<String, String>? customData}) {
     if (!hasAds) {
-      loadNextAd();
+      loadNextAd(customData: customData);
       debugPrint('Warning: attempt to show Vungle Rewarded ad before loaded.');
       return Advertresponse.defaults(provider: 'Vungle');
     }
