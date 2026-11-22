@@ -13,6 +13,8 @@ class LevelPlayRewardedAdManager implements LevelPlayRewardedAdListener {
   bool _isReady = false;
   bool _isLoading = false;
   Function? _pendingOnRewarded;
+  DateTime? _lastFailureTime;
+  static const Duration _retryCooldown = Duration(seconds: 30);
 
   LevelPlayRewardedAdManager(this.adUnitIds, this._reporter, {String adType = 'LevelPlay_Rewarded'})
       : _adType = adType;
@@ -21,6 +23,12 @@ class LevelPlayRewardedAdManager implements LevelPlayRewardedAdListener {
 
   void loadAd() {
     if (_isLoading || adUnitIds.isEmpty || _isReady) return;
+
+    if (_lastFailureTime != null && DateTime.now().difference(_lastFailureTime!) < _retryCooldown) {
+      debugPrint('LevelPlay Rewarded ad ($_adType) in cooldown after failure. Skipping load.');
+      return;
+    }
+
     _isLoading = true;
 
     final adUnitId = adUnitIds.first;
@@ -35,6 +43,7 @@ class LevelPlayRewardedAdManager implements LevelPlayRewardedAdListener {
   void onAdLoaded(LevelPlayAdInfo adInfo) {
     _isReady = true;
     _isLoading = false;
+    _lastFailureTime = null;
     debugPrint('LevelPlay Rewarded ad loaded successfully ($_adType): ${adInfo.adUnitId}');
     _reporter.reportEvent(
       event: AdEvent.displayed,
@@ -48,6 +57,7 @@ class LevelPlayRewardedAdManager implements LevelPlayRewardedAdListener {
   void onAdLoadFailed(LevelPlayAdError error) {
     _isReady = false;
     _isLoading = false;
+    _lastFailureTime = DateTime.now();
     debugPrint('LevelPlay Rewarded ad failed to load ($_adType): ${error.errorMessage}');
     _reporter.reportEvent(
       event: AdEvent.failed,

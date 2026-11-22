@@ -64,6 +64,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   String reasonads = "";
   late Map<String, String> _customData;
   late VoidCallback _onSequenceComplete;
+  VoidCallback? _onSequenceCanceled;
+  void Function(int watched, int total)? _onSequenceCanceledWithDetails;
   void Function(Advertresponse)? _onAdWatched;
   Function? _onAdClicked;
   Function? _onAdImpression;
@@ -222,7 +224,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
     }
   }
 
-  void _preloadRewardedAds() {
+  void _preloadRewardedAds({Map<String, String>? customData}) {
     for (final type in getActiveOrderedProviders()) {
       switch (type) {
         case AdProviderType.google:
@@ -230,7 +232,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         case AdProviderType.unity:
           _unityProvider?.loadrewardedad();
         case AdProviderType.vungle:
-          _vungleProvider?.loadAllAds();
+          _vungleProvider?.loadAllAds(customData: customData);
         case AdProviderType.chartboost:
           _chartboostProvider?.loadAllAds();
         case AdProviderType.levelplay:
@@ -357,7 +359,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
     bool useProviderCycling = true,
   }) async {
     if (context != null) _showAdLoadingDialog(context);
-    _preloadRewardedAds();
+    _preloadRewardedAds(customData: customData);
     _isAnyFullScreenAdShowing = true;
     
     final internalOnDismissed = () {
@@ -766,13 +768,16 @@ class AdManager extends GetxController with WidgetsBindingObserver {
 
   /// Starts a sequence of multiple ads.
   /// [adType] can be any registered placement name (e.g., 'rewarded', 'freemoney', 'giveaway')
-  /// [onAdWatched] or [onAdCompleted] is called for each individual ad watched in the sequence, passing [Advertresponse].
+  /// [onComplete] is called when all ads in the sequence have finished watching.
+  /// [onCancel] / [onCanceled] / [onSequenceCanceled] is called if the sequence is canceled before completion.
   void startAdSequence(BuildContext context, {
     required int total,
     required String adType,
     required String reason,
     required Map<String, String> customData,
     required VoidCallback onComplete,
+    VoidCallback? onCancel,
+    void Function(int adsWatched, int totalAds)? onSequenceCanceled,
     void Function(Advertresponse response)? onAdWatched,
     void Function(Advertresponse response)? onAdCompleted,
     Function? onAdClicked,
@@ -783,6 +788,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
     _customData = customData;
     reasonads = reason;
     _onSequenceComplete = onComplete;
+    _onSequenceCanceled = onCancel;
+    _onSequenceCanceledWithDetails = onSequenceCanceled;
     _onAdWatched = onAdWatched ?? onAdCompleted;
     _onAdClicked = onAdClicked;
     _onAdImpression = onAdImpression;
@@ -796,6 +803,16 @@ class AdManager extends GetxController with WidgetsBindingObserver {
       _playCurrentAd(context);
     } else {
       _showAdProgressDialog(context);
+    }
+  }
+
+  void _triggerSequenceCanceled() {
+    if (isShowingAds.value || adsWatched > 0) {
+      isShowingAds.value = false;
+      _hideAdLoadingDialog();
+      _onSequenceCanceled?.call();
+      _onSequenceCanceledWithDetails?.call(adsWatched, totalAds);
+      adsWatched = 0; // Reset state
     }
   }
 
@@ -829,9 +846,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
           _playCurrentAd(context);
         },
         onCancel: () {
-          isShowingAds.value = false;
           Navigator.of(dialogContext).pop();
-          _hideAdLoadingDialog();
+          _triggerSequenceCanceled();
         },
       ),
     );
@@ -857,9 +873,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         actions: [
           TextButton(
             onPressed: () {
-              isShowingAds.value = false;
-              _hideAdLoadingDialog();
               Navigator.of(dialogContext).pop();
+              _triggerSequenceCanceled();
             },
             child: const Text("Cancel", style: TextStyle(color: Color(0xFFF9C304))),
           ),
@@ -916,8 +931,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
                     constraints: const BoxConstraints(),
                     icon: const Icon(Icons.close, color: Colors.white70, size: 20),
                     onPressed: () {
-                      _hideAdLoadingDialog();
-                      isShowingAds.value = false;
+                      _triggerSequenceCanceled();
                     },
                   ),
                 ],

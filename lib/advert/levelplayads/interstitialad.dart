@@ -12,6 +12,8 @@ class LevelPlayInterstitialAdManager implements LevelPlayInterstitialAdListener 
   LevelPlayInterstitialAd? _interstitialAd;
   bool _isReady = false;
   bool _isLoading = false;
+  DateTime? _lastFailureTime;
+  static const Duration _retryCooldown = Duration(seconds: 30);
 
   LevelPlayInterstitialAdManager(this.adUnitIds, this._reporter, {String adType = 'LevelPlay_Interstitial'})
       : _adType = adType;
@@ -20,6 +22,12 @@ class LevelPlayInterstitialAdManager implements LevelPlayInterstitialAdListener 
 
   void loadAd() {
     if (_isLoading || adUnitIds.isEmpty || _isReady) return;
+
+    if (_lastFailureTime != null && DateTime.now().difference(_lastFailureTime!) < _retryCooldown) {
+      debugPrint('LevelPlay Interstitial ad ($_adType) in cooldown after failure. Skipping load.');
+      return;
+    }
+
     _isLoading = true;
 
     final adUnitId = adUnitIds.first;
@@ -34,6 +42,7 @@ class LevelPlayInterstitialAdManager implements LevelPlayInterstitialAdListener 
   void onAdLoaded(LevelPlayAdInfo adInfo) {
     _isReady = true;
     _isLoading = false;
+    _lastFailureTime = null;
     debugPrint('LevelPlay Interstitial ad loaded successfully ($_adType): ${adInfo.adUnitId}');
     _reporter.reportEvent(
       event: AdEvent.displayed,
@@ -47,6 +56,7 @@ class LevelPlayInterstitialAdManager implements LevelPlayInterstitialAdListener 
   void onAdLoadFailed(LevelPlayAdError error) {
     _isReady = false;
     _isLoading = false;
+    _lastFailureTime = DateTime.now();
     debugPrint('LevelPlay Interstitial ad failed to load ($_adType): ${error.errorMessage}');
     _reporter.reportEvent(
       event: AdEvent.failed,

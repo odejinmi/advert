@@ -375,10 +375,10 @@ packages:
     dependency: transitive
     description:
       name: unity_levelplay_mediation
-      sha256: ec40cb03bf3dc08658e471b0a2e3a56079bb6228701e948f832ae3e3687b783a
+      sha256: "2868d79a383893fec382eb75dd42d5cda5201c1e2335a24f49fc77f9ac50d637"
       url: "https://pub.dev"
     source: hosted
-    version: "9.4.0"
+    version: "9.5.0"
   vector_math:
     dependency: transitive
     description:

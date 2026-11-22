@@ -10,6 +10,7 @@ class VungleRewardedAdManager {
   final String _adType;
 
   RewardedAd? _loadedAd;
+  String? _loadedUserId;
   bool _isLoading = false;
 
   VungleRewardedAdManager(this.placementIds, this._reporter, {String adType = 'Vungle_Rewarded'})
@@ -17,12 +18,28 @@ class VungleRewardedAdManager {
 
   bool get hasAds => _loadedAd != null && _loadedAd!.isLoaded;
 
+  String? _extractUserId(Map<String, String>? customData) {
+    if (customData == null || customData.isEmpty) return null;
+    final explicitKeys = ['user_id', 'userId', 'username', 'user', 'id', 'uid', 'customer_id', 'client_id', 'account_id', 'account'];
+    for (final key in explicitKeys) {
+      if (customData.containsKey(key) && customData[key] != null && customData[key]!.isNotEmpty) {
+        return customData[key];
+      }
+    }
+    for (final value in customData.values) {
+      if (value.isNotEmpty) return value;
+    }
+    return null;
+  }
+
   Future<void> loadNextAd({Map<String, String>? customData}) async {
-    if (_isLoading || placementIds.isEmpty || hasAds) return;
+    final userId = _extractUserId(customData);
+
+    if (hasAds && _loadedUserId == userId && userId != null) return;
+    if (_isLoading || placementIds.isEmpty) return;
     _isLoading = true;
 
     final placementId = placementIds.first;
-    final userId = customData?['user_id'] ?? customData?['username'] ?? customData?['userId'];
     debugPrint('Loading Vungle Rewarded ad ($_adType) for placement: $placementId, userId: $userId');
 
     try {
@@ -31,8 +48,9 @@ class VungleRewardedAdManager {
         userId: userId,
       );
       _loadedAd = ad;
+      _loadedUserId = userId;
       _isLoading = false;
-      debugPrint('Vungle Rewarded ad loaded successfully ($_adType): $placementId');
+      debugPrint('Vungle Rewarded ad loaded successfully ($_adType): $placementId with userId: $userId');
     } catch (e) {
       _isLoading = false;
       debugPrint('Vungle Rewarded ad failed to load ($_adType: $placementId): $e');
@@ -47,6 +65,20 @@ class VungleRewardedAdManager {
   }
 
   Advertresponse showAd(Function? onRewarded, Function? onClicked, {Function? onAdDismissed, Map<String, String>? customData}) {
+    final targetUserId = _extractUserId(customData);
+
+    // If a targetUserId is supplied for S2S callback, but current loaded ad has no/different userId, force reload
+    if (targetUserId != null && _loadedUserId != targetUserId) {
+      if (_loadedAd != null) {
+        _loadedAd!.dispose();
+        _loadedAd = null;
+      }
+      _loadedUserId = null;
+      loadNextAd(customData: customData);
+      debugPrint('Reloading Vungle Rewarded ad for S2S callback with userId: $targetUserId');
+      return Advertresponse.defaults(provider: 'Vungle');
+    }
+
     if (!hasAds) {
       loadNextAd(customData: customData);
       debugPrint('Warning: attempt to show Vungle Rewarded ad before loaded.');
@@ -56,6 +88,7 @@ class VungleRewardedAdManager {
     final currentAd = _loadedAd!;
     final placementId = currentAd.placementId;
     _loadedAd = null;
+    _loadedUserId = null;
       currentAd.listener = FullscreenAdListener(
         onShown: () {
           debugPrint('Vungle Rewarded ad shown ($_adType): $placementId');
