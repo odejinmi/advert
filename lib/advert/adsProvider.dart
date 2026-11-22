@@ -28,7 +28,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   GoogleAdProvider? _googleProvider;
   VungleProvider? _vungleProvider;
   ChartboostProvider? _chartboostProvider;
-  LevelPlayProvider? _levelPlayProvider;
+  // LevelPlayProvider? _levelPlayProvider;
 
   // Provider Enabled/Disabled State
   final Map<AdProviderType, bool> _enabledProviders = {
@@ -45,7 +45,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
     AdProviderType.unity,
     AdProviderType.vungle,
     AdProviderType.chartboost,
-    AdProviderType.levelplay,
+    // AdProviderType.levelplay,
   ];
 
   // State variables for provider cycling
@@ -130,7 +130,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
     }
 
     if (_adsConfig.levelplaymodel != null) {
-      _levelPlayProvider = LevelPlayProvider(_adsConfig.levelplaymodel!, _eventReporter, testmode);
+      // _levelPlayProvider = LevelPlayProvider(_adsConfig.levelplaymodel!, _eventReporter, testmode);
     }
   }
 
@@ -166,7 +166,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         case AdProviderType.chartboost:
           return _chartboostProvider != null;
         case AdProviderType.levelplay:
-          return _levelPlayProvider != null;
+          // return _levelPlayProvider != null;
+          return false;
       }
     }).toList();
   }
@@ -176,7 +177,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   UnityProvider? get unityProvider => _unityProvider;
   VungleProvider? get vungleProvider => _vungleProvider;
   ChartboostProvider? get chartboostProvider => _chartboostProvider;
-  LevelPlayProvider? get levelPlayProvider => _levelPlayProvider;
+  // LevelPlayProvider? get levelPlayProvider => _levelPlayProvider;
   int get providerCount => _getAvailableProviderCount();
   bool get isRewardedAdReady => _isAnyRewardedAdReady();
 
@@ -196,7 +197,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         case AdProviderType.chartboost:
           if (_chartboostProvider?.hasRewardedAd == true) return true;
         case AdProviderType.levelplay:
-          if (_levelPlayProvider?.hasRewardedAd == true) return true;
+          // if (_levelPlayProvider?.hasRewardedAd == true) return true;
+          return false;
       }
     }
     return false;
@@ -219,7 +221,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         case AdProviderType.chartboost:
           _chartboostProvider?.loadAllAds();
         case AdProviderType.levelplay:
-          _levelPlayProvider?.loadAllAds();
+        //   _levelPlayProvider?.loadAllAds();
+          null;
       }
     }
   }
@@ -236,7 +239,8 @@ class AdManager extends GetxController with WidgetsBindingObserver {
         case AdProviderType.chartboost:
           _chartboostProvider?.loadAllAds();
         case AdProviderType.levelplay:
-          _levelPlayProvider?.loadAllAds();
+        //   _levelPlayProvider?.loadAllAds();
+          null;
       }
     }
   }
@@ -302,14 +306,14 @@ class AdManager extends GetxController with WidgetsBindingObserver {
             }, type: type);
           }
         case AdProviderType.levelplay:
-          if (_levelPlayProvider != null && _levelPlayProvider!.hasInterstitialAdByType(type)) {
-            _interstitialRetryAttempts = 0;
-            _hideAdLoadingDialog();
-            return _levelPlayProvider!.showInterstitialAd(() {
-              internalOnDismissed();
-              if (onAdClicked != null) onAdClicked();
-            }, type: type);
-          }
+        //   if (_levelPlayProvider != null && _levelPlayProvider!.hasInterstitialAdByType(type)) {
+        //     _interstitialRetryAttempts = 0;
+        //     _hideAdLoadingDialog();
+        //     return _levelPlayProvider!.showInterstitialAd(() {
+        //       internalOnDismissed();
+        //       if (onAdClicked != null) onAdClicked();
+        //     }, type: type);
+        //   }
       }
     }
 
@@ -437,16 +441,16 @@ class AdManager extends GetxController with WidgetsBindingObserver {
             );
           }
         case AdProviderType.levelplay:
-          if (_levelPlayProvider != null && _levelPlayProvider!.hasRewardedAdByType(type)) {
-            _rewardedRetryAttempts = 0;
-            _hideAdLoadingDialog();
-            return _levelPlayProvider!.showRewardedAd(
-              internalOnRewarded,
-              () { if (onAdClicked != null) onAdClicked(); },
-              type: type,
-              onAdDismissed: internalOnDismissed,
-            );
-          }
+        //   if (_levelPlayProvider != null && _levelPlayProvider!.hasRewardedAdByType(type)) {
+        //     _rewardedRetryAttempts = 0;
+        //     _hideAdLoadingDialog();
+        //     return _levelPlayProvider!.showRewardedAd(
+        //       internalOnRewarded,
+        //       () { if (onAdClicked != null) onAdClicked(); },
+        //       type: type,
+        //       onAdDismissed: internalOnDismissed,
+        //     );
+        //   }
       }
     }
 
@@ -1178,7 +1182,7 @@ class _UnifiedBannerSlotWidgetState extends State<UnifiedBannerSlotWidget> {
     final unity = widget.adManager.unityProvider;
     final vungle = widget.adManager.vungleProvider;
     final chartboost = widget.adManager.chartboostProvider;
-    final levelplay = widget.adManager.levelPlayProvider;
+    // final levelplay = widget.adManager.levelPlayProvider;
 
     if (!_googleFailed && google != null) {
       if (widget.priority == 'high') {
@@ -1205,9 +1209,9 @@ class _UnifiedBannerSlotWidgetState extends State<UnifiedBannerSlotWidget> {
       return chartboost.adWidget();
     }
 
-    if (levelplay != null) {
-      return levelplay.adWidget();
-    }
+    // if (levelplay != null) {
+    //   return levelplay.adWidget();
+    // }
 
     return const SizedBox.shrink();
   }

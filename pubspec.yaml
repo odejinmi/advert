@@ -13,14 +13,14 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   plugin_platform_interface: ^2.1.8
-  unity_ads_plugin: ^0.5.0
+  unity_ads_plugin: ^0.6.0
   google_mobile_ads: ^9.2.0
   http: ^1.6.0
   device_info_plus: ^13.3.0
   package_info_plus: ^10.2.2
   get: ^4.7.3
   hx_liftoff_ads: ^0.1.2
-  unity_levelplay_mediation: ^9.4.0
+#  unity_levelplay_mediation: ^9.5.0
   chartboost_flutter: ^1.0.0
 
 dev_dependencies:

@@ -222,6 +222,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  listen:
+    dependency: transitive
+    description:
+      name: listen
+      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
   matcher:
     dependency: transitive
     description:
@@ -351,10 +359,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
+      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.12"
+    version: "0.7.14"
   typed_data:
     dependency: transitive
     description:
@@ -367,18 +375,10 @@ packages:
     dependency: transitive
     description:
       name: unity_ads_plugin
-      sha256: "850192b0a696efdc03e7edd907770fa3bb722fa0c3649f5ed1d6e500577e10a8"
+      sha256: "09b96cc53b1c33b2005d4c126dea82f7a18d22e289a1ec98acf47ce30bde892b"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.0"
-  unity_levelplay_mediation:
-    dependency: transitive
-    description:
-      name: unity_levelplay_mediation
-      sha256: "2868d79a383893fec382eb75dd42d5cda5201c1e2335a24f49fc77f9ac50d637"
-      url: "https://pub.dev"
-    source: hosted
-    version: "9.5.0"
+    version: "0.6.0"
   vector_math:
     dependency: transitive
     description:
