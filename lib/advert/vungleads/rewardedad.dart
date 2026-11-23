@@ -37,6 +37,16 @@ class VungleRewardedAdManager {
 
     if (hasAds && _loadedUserId == userId && userId != null) return;
     if (_isLoading || placementIds.isEmpty) return;
+
+    // If an ad was loaded with null userId or different userId, dispose it to load with the new userId
+    if (hasAds && userId != null && _loadedUserId != userId) {
+      _loadedAd?.dispose();
+      _loadedAd = null;
+      _loadedUserId = null;
+    }
+
+    if (hasAds) return;
+
     _isLoading = true;
 
     final placementId = placementIds.first;

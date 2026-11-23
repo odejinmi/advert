@@ -70,8 +70,10 @@ class VungleProvider {
   bool get hasAppOpenAd => hasAppOpenAdByType('appOpen');
 
   void loadAllAds({Map<String, String>? customData}) {
-    for (var manager in _rewardedManagers.values) {
-      manager.loadNextAd(customData: customData);
+    if (customData != null && customData.isNotEmpty) {
+      for (var manager in _rewardedManagers.values) {
+        manager.loadNextAd(customData: customData);
+      }
     }
     for (var manager in _interstitialManagers.values) {
       manager.loadNextAd();
