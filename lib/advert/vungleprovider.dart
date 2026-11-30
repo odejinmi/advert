@@ -60,7 +60,15 @@ class VungleProvider {
   bool hasInterstitialAdByType(String type) => _interstitialManagers[type]?.hasAds ?? false;
   bool get hasInterstitialAd => hasInterstitialAdByType('interstitial');
 
-  bool hasRewardedAdByType(String type) => _rewardedManagers[type]?.hasAds ?? false;
+  bool hasRewardedAdByType(String type, {Map<String, String>? customData}) {
+    final manager = _rewardedManagers[type];
+    if (manager == null) return false;
+    if (customData != null && customData.isNotEmpty) {
+      final userId = customData['user_id'] ?? customData['username'] ?? customData['userId'];
+      return manager.hasAdsForUser(userId);
+    }
+    return manager.hasAds;
+  }
   bool get hasRewardedAd => hasRewardedAdByType('rewarded');
 
   bool hasNativeAdByType(String type) => _nativeManagers[type]?.isAdLoaded ?? false;

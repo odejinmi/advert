@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:developer' as dev;
+
+import 'package:advert/advert.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -74,6 +78,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   bool enableAppOpenOnResume = true;
   DateTime? _lastAppOpenTime;
   bool _isAnyFullScreenAdShowing = false;
+  bool _hasGatheredConsent = false;
   OverlayEntry? _loadingOverlayEntry;
   static const Duration appOpenCooldown = Duration(seconds: 30);
 
@@ -87,21 +92,85 @@ class AdManager extends GetxController with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && enableAppOpenOnResume) {
-      final now = DateTime.now();
-      
-      if (_isAnyFullScreenAdShowing) {
-        debugPrint('AppOpen Guard: Full-screen ad is active or recently closed, skipping trigger.');
+    if (state == AppLifecycleState.resumed) {
+      if (!_hasGatheredConsent) {
+        _hasGatheredConsent = true;
+        gatherConsent().then((_) {
+          if (enableAppOpenOnResume) {
+            _triggerAppOpenAdOnResume();
+          }
+        });
         return;
       }
-      
-      if (_lastAppOpenTime != null && now.difference(_lastAppOpenTime!) < appOpenCooldown) {
-        debugPrint('AppOpen Guard: Cooldown active, skipping lifecycle trigger.');
-        return;
+
+      if (enableAppOpenOnResume) {
+        _triggerAppOpenAdOnResume();
       }
-      
-      showAppOpenAd();
     }
+  }
+
+  void _triggerAppOpenAdOnResume() {
+    final now = DateTime.now();
+
+    if (_isAnyFullScreenAdShowing) {
+      debugPrint('AppOpen Guard: Full-screen ad is active or recently closed, skipping trigger.');
+      return;
+    }
+
+    if (_lastAppOpenTime != null && now.difference(_lastAppOpenTime!) < appOpenCooldown) {
+      debugPrint('AppOpen Guard: Cooldown active, skipping lifecycle trigger.');
+      return;
+    }
+
+    showAppOpenAd();
+  }
+
+  /// Gather GDPR / EEA / UK consent using Google User Messaging Platform (UMP)
+  Future<void> gatherConsent() async {
+    final completer = Completer<void>();
+    final params = ConsentRequestParameters();
+
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      params,
+          () async {
+        if (await ConsentInformation.instance.isConsentFormAvailable()) {
+          _loadAndShowConsentForm(completer);
+        } else {
+          dev.log('Consent form is not available', name: 'AdsService');
+          if (!completer.isCompleted) completer.complete();
+        }
+      },
+          (FormError error) {
+        dev.log('Consent info update error: ${error.message}', name: 'AdsService');
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+
+    return completer.future;
+  }
+
+  void _loadAndShowConsentForm(Completer<void> completer) {
+    ConsentForm.loadConsentForm(
+          (ConsentForm consentForm) async {
+        final status = await ConsentInformation.instance.getConsentStatus();
+        if (status == ConsentStatus.required) {
+          consentForm.show((FormError? formError) {
+            if (formError != null) {
+              dev.log('Consent form error: ${formError.message}', name: 'AdsService');
+            } else {
+              dev.log('Consent form completed or not required', name: 'AdsService');
+            }
+            if (!completer.isCompleted) completer.complete();
+          });
+        } else {
+          if (!completer.isCompleted) completer.complete();
+        }
+      },
+          (FormError formError) {
+        dev.log('Consent form load error: ${formError.message}', name: 'AdsService');
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
   }
 
   void _initializeAdProviders() {
@@ -347,7 +416,9 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   }
 
   void _advanceInterstitialProvider() {
-    _interstitialProviderIndex = _interstitialProviderIndex % providerCount + 1;
+    final count = providerCount;
+    if (count <= 0) return;
+    _interstitialProviderIndex = (_interstitialProviderIndex % count) + 1;
   }
 
   /// Shows a rewarded ad with fallback logic (High -> Low -> ...).
@@ -418,7 +489,7 @@ class AdManager extends GetxController with WidgetsBindingObserver {
             }, type: type, onAdDismissed: internalOnDismissed);
           }
         case AdProviderType.vungle:
-          if (_vungleProvider != null && _vungleProvider!.hasRewardedAdByType(type)) {
+          if (_vungleProvider != null && _vungleProvider!.hasRewardedAdByType(type, customData: customData)) {
             _rewardedRetryAttempts = 0;
             _hideAdLoadingDialog();
             return _vungleProvider!.showRewardedAd(
@@ -678,7 +749,9 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   // I will replace it.
 
   void _advanceRewardedProvider() {
-    _rewardedProviderIndex = _rewardedProviderIndex % providerCount + 1;
+    final count = providerCount;
+    if (count <= 0) return;
+    _rewardedProviderIndex = (_rewardedProviderIndex % count) + 1;
   }
 
   Widget showNativeAd(BuildContext context, {String type = 'native'}) {
@@ -765,7 +838,9 @@ class AdManager extends GetxController with WidgetsBindingObserver {
   }
 
   void _rotateBannerProvider() {
-    _bannerProviderIndex = _bannerProviderIndex % providerCount + 1;
+    final count = providerCount;
+    if (count <= 0) return;
+    _bannerProviderIndex = (_bannerProviderIndex % count) + 1;
   }
 
   // --- Unified Ad Sequence Logic ---
