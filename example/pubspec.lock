@@ -157,18 +157,18 @@ packages:
     dependency: transitive
     description:
       name: google_mobile_ads
-      sha256: "439e018d73b47565d1cf21410e893a8f46d5fb95110c41c266a6fb78449d7106"
+      sha256: f3b900073dc0f73eaa7b5c2bee516d74deb365a9ebeff1eec9f17cc1125a8ae2
       url: "https://pub.dev"
     source: hosted
-    version: "9.2.0"
+    version: "9.3.0"
   http:
     dependency: transitive
     description:
       name: http
-      sha256: "87721a4a50b19c7f1d49001e51409bddc46303966ce89a65af4f4e6004896412"
+      sha256: "79f17b885a65319586e991fd2a5adaf1cb5d42e2a5c284ed9eb214fb7fa0346c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.0"
+    version: "1.7.0"
   http_parser:
     dependency: transitive
     description:
@@ -375,10 +375,10 @@ packages:
     dependency: transitive
     description:
       name: unity_ads_plugin
-      sha256: "09b96cc53b1c33b2005d4c126dea82f7a18d22e289a1ec98acf47ce30bde892b"
+      sha256: "8add2bf0372a05a8fd7c464991fd6945672eeb66710d995a2d957ef1dd64294e"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.0"
+    version: "0.7.0"
   vector_math:
     dependency: transitive
     description:

@@ -7,7 +7,7 @@ version '1.0-SNAPSHOT'
 
 android {
     namespace 'com.a5starcompany.advert'
-    compileSdkVersion 37
+    compileSdk = 37
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 16
+        minSdk = 24
     }
 
     dependencies {
